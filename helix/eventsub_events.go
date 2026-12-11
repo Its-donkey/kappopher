@@ -861,13 +861,19 @@ type BitsUseCustomPowerUp struct {
 }
 
 // ChannelCustomPowerUpRedemptionAddEvent is sent when a viewer redeems a
-// custom Bits Power-up (channel.custom_power_up_redemption.add).
+// custom Bits Power-up (channel.custom_power_up_redemption.add). It is also
+// sent when the broadcaster redeems their own Power-up; then the user ID
+// matches the broadcaster ID and CustomPowerUp.Bits still shows the price,
+// though no Bits are spent.
+// Subscribing requires the bits:read or channel:manage:power_ups scope.
 type ChannelCustomPowerUpRedemptionAddEvent struct {
 	EventSubBroadcaster
 	EventSubUser
-	ID            string                `json:"id"`
-	UserInput     string                `json:"user_input"`
-	Status        string                `json:"status"` // unknown, unfulfilled, fulfilled, canceled
+	ID        string `json:"id"`
+	UserInput string `json:"user_input"`
+	// Status is always "fulfilled": Custom Power-ups skip the redemption
+	// request queue.
+	Status        string                `json:"status"`
 	CustomPowerUp EventSubCustomPowerUp `json:"custom_power_up"`
 	RedeemedAt    time.Time             `json:"redeemed_at"`
 }

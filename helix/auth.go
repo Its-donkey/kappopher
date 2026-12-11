@@ -1314,6 +1314,7 @@ const (
 	ScopeChannelManageExtensions  = "channel:manage:extensions"
 	ScopeChannelManageModerators  = "channel:manage:moderators"
 	ScopeChannelManagePolls       = "channel:manage:polls"
+	ScopeChannelManagePowerUps    = "channel:manage:power_ups"
 	ScopeChannelManagePredictions = "channel:manage:predictions"
 	ScopeChannelManageRaids       = "channel:manage:raids"
 	ScopeChannelManageRedemptions = "channel:manage:redemptions"

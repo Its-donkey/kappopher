@@ -233,6 +233,8 @@ The following constants are available for EventSub subscription types:
 - `EventSubTypeChannelSubscriptionGift` - Gift subscription events
 - `EventSubTypeChannelSubscriptionMessage` - Resubscription message events
 - `EventSubTypeChannelCheer` - Bits cheer events
+- `EventSubTypeChannelBitsUse` - Bits used (cheers and Power-ups)
+- `EventSubTypeChannelCustomPowerUpRedemptionAdd` - Custom Power-up redeemed (`bits:read` or `channel:manage:power_ups` scope; filter to one Power-up with `RewardCondition`)
 - `EventSubTypeChannelRaid` - Channel raid events
 - `EventSubTypeChannelBan` - User ban events
 - `EventSubTypeChannelUnban` - User unban events
@@ -319,7 +321,7 @@ cond := helix.BroadcasterModeratorCondition("12345", "67890")
 cond := helix.UserCondition("12345")
 // Returns: map[string]string{"user_id": "12345"}
 
-// For channel points with optional reward filter
+// For channel points, or channel.custom_power_up_redemption.add, with optional reward filter
 cond := helix.RewardCondition("12345", "reward-uuid")
 // Returns: map[string]string{"broadcaster_user_id": "12345", "reward_id": "reward-uuid"}
 
