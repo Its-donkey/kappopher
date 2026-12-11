@@ -575,7 +575,9 @@ func DropCondition(organizationID, categoryID, campaignID string) map[string]str
 	return cond
 }
 
-// RewardCondition returns a condition for channel points reward events.
+// RewardCondition returns a condition for channel points reward events and
+// channel.custom_power_up_redemption.add. rewardID is an optional filter
+// (a Custom Power-up ID for the latter) and is left out when empty.
 func RewardCondition(broadcasterID, rewardID string) map[string]string {
 	cond := map[string]string{"broadcaster_user_id": broadcasterID}
 	if rewardID != "" {

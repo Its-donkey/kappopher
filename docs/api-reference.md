@@ -19,7 +19,7 @@ description: Complete documentation for all Twitch Helix API endpoints.
 - [Raids API](raids.md) - Channel raids
 
 ## Monetization
-- [Bits API](bits.md) - Bits leaderboards and cheermotes
+- [Bits API](bits.md) - Bits leaderboards, cheermotes and Custom Power-ups
 - [Subscriptions API](subscriptions.md) - Subscriber information
 - [Channel Points API](channel-points.md) - Custom rewards and redemptions
 - [Ads API](ads.md) - Commercial breaks and ad schedules

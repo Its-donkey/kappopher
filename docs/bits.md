@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Bits API
-description: Retrieve Bits leaderboards and cheermote information for Twitch channels.
+description: Retrieve Bits leaderboards and cheermotes, and manage Custom Power-ups for Twitch channels.
 ---
 
 ## GetBitsLeaderboard
@@ -299,15 +299,17 @@ for _, cheermote := range resp.Data {
 
 ## GetCustomPowerUp
 
-Get a broadcaster's configured custom Bits Power-ups.
+Get a broadcaster's Custom Power-ups.
 
-**Requires:** user access token with the `bits:read` scope
+**Requires:** a user access token with the `bits:read` or `channel:manage:power_ups` scope, or an app access token where the broadcaster has granted the app either scope
 
 ```go
 resp, err := client.GetCustomPowerUp(ctx, &helix.GetCustomPowerUpParams{
     BroadcasterID: "274637212",
     // Optional: filter to specific Power-up IDs (max 50)
     IDs: []string{"92af127c-7326-4483-a52b-b0da0be61c02"},
+    // Optional: only Power-ups this app (Client-Id) can update or delete
+    OnlyManageableRewards: true,
 })
 if err != nil {
     // handle error
@@ -319,8 +321,9 @@ for _, pu := range resp.Data {
 ```
 
 **Parameters:**
-- `BroadcasterID` (string, required): The broadcaster whose custom Power-ups to get. Must match the user ID in the OAuth token.
-- `IDs` ([]string, optional): Filter by Power-up IDs (max 50).
+- `BroadcasterID` (string, required): The broadcaster whose Custom Power-ups to get. Must match the user ID in a user access token.
+- `IDs` ([]string, optional): Filter by Power-up IDs (max 50). If none are found, Twitch returns 404.
+- `OnlyManageableRewards` (bool, optional): Return only the Custom Power-ups the calling app may manage. Default `false`.
 
 **Sample Response:**
 ```json
@@ -355,3 +358,83 @@ for _, pu := range resp.Data {
 }
 ```
 
+## CreateCustomPowerUp
+
+Create a Custom Power-up in the broadcaster's channel. **Open beta.**
+
+**Requires:** a user access token with the `channel:manage:power_ups` scope, or an app access token where the broadcaster has granted the app that scope
+
+```go
+pu, err := client.CreateCustomPowerUp(ctx, &helix.CreateCustomPowerUpParams{
+    BroadcasterID: "141981764",
+    Title:         "Alert the Horde",
+    Bits:          100,
+})
+if err != nil {
+    // handle error (e.g. *helix.APIError with StatusCode 400 for out-of-range values)
+}
+fmt.Printf("created %s (%s)\n", pu.Title, pu.ID)
+```
+
+**Parameters:**
+- `BroadcasterID` (string, required): Must match the user ID in a user access token.
+- `Title` (string, required): 1-45 characters, unique (case-insensitive) in the channel.
+- `Bits` (int, required): 10-10,000.
+- `Prompt` (string, optional): Shown when `IsUserInputRequired` is true. Max 200 characters.
+- `IsEnabled` (*bool, optional): Default `true`.
+- `BackgroundColor` (string, optional): Hex, e.g. `#9147FF`. Random if empty.
+- `IsUserInputRequired` (*bool, optional): Default `false`.
+- `IsMaxPerStreamEnabled` / `MaxPerStream` (*bool / *int, optional): Per-stream limit, min 1.
+- `IsMaxPerUserPerStreamEnabled` / `MaxPerUserPerStream` (*bool / *int, optional): Per-user-per-stream limit, min 1.
+- `IsGlobalCooldownEnabled` / `GlobalCooldownSeconds` (*bool / *int, optional): Cooldown, 1-604,800 seconds (7 days).
+
+Returns the created `*CustomPowerUp`.
+
+### Limitations
+
+- Custom Power-ups are only available on monetized channels; others get 403 Forbidden.
+- A channel may have at most 50 Custom Power-ups, enabled and disabled.
+- **Only the app that created a Custom Power-up can update or delete it.** Other apps get 403 Forbidden. Use `OnlyManageableRewards` on `GetCustomPowerUp` to list the ones your app owns.
+- Create, update and delete have per-client rate limits (429 Too Many Requests).
+- The client does not validate values before sending; Twitch returns 400 Bad Request (as `*helix.APIError`) for out-of-range values or when AutoMod rejects the title or prompt. The limits are exported for your own validation:
+
+| Constant | Value |
+|----------|-------|
+| `helix.MaxCustomPowerUpsPerChannel` | 50 |
+| `helix.MaxCustomPowerUpTitleLength` | 45 |
+| `helix.MaxCustomPowerUpPromptLength` | 200 |
+| `helix.MinCustomPowerUpBits` | 10 |
+| `helix.MaxCustomPowerUpBits` | 10000 |
+| `helix.MaxCustomPowerUpGlobalCooldownSeconds` | 604800 |
+
+## UpdateCustomPowerUp
+
+Update a Custom Power-up. Only fields you set are sent, so only those change. **Open beta.**
+
+**Requires:** a user access token with the `channel:manage:power_ups` scope, or an app access token where the broadcaster has granted the app that scope. Only the app that created the Power-up may update it.
+
+```go
+paused, bits := true, 250
+pu, err := client.UpdateCustomPowerUp(ctx, &helix.UpdateCustomPowerUpParams{
+    BroadcasterID: "141981764",
+    ID:            "92af127c-7326-4483-a52b-b0da0be61c02",
+    IsPaused:      &paused,
+    Bits:          &bits,
+})
+```
+
+**Parameters:** `BroadcasterID` and `ID` (required), plus any of the `CreateCustomPowerUp` fields and `IsPaused`. `Prompt` is a `*string` so it can be cleared by setting it to a pointer to `""`. Enabling a limit or cooldown also requires its value (`MaxPerStream`, `MaxPerUserPerStream`, `GlobalCooldownSeconds`).
+
+Returns the updated `*CustomPowerUp`.
+
+## DeleteCustomPowerUp
+
+Delete a Custom Power-up, removing it from the channel if it is available. **Open beta.**
+
+**Requires:** a user access token with the `channel:manage:power_ups` scope, or an app access token where the broadcaster has granted the app that scope. Only the app that created the Power-up may delete it.
+
+```go
+err := client.DeleteCustomPowerUp(ctx, "141981764", "92af127c-7326-4483-a52b-b0da0be61c02")
+```
+
+Returns no body (204 No Content). Twitch returns 404 if the Power-up doesn't exist.
