@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+
+### Changed
+
+### Fixed
+
+## [1.8.0] - 2026-12-11
+
+### Added
 - Custom Power-up management, from Twitch's 2026-12-10 docs changelog ([#114](https://github.com/Its-donkey/kappopher/issues/114)): `CreateCustomPowerUp` (`POST /bits/custom_power_ups`), `UpdateCustomPowerUp` (`PATCH`) and `DeleteCustomPowerUp` (`DELETE`), with `CreateCustomPowerUpParams` and `UpdateCustomPowerUpParams`. Twitch marks these endpoints as open beta. Only the app that created a Custom Power-up may update or delete it
 - `GetCustomPowerUpParams.OnlyManageableRewards` (`only_manageable_rewards`) to return only the Custom Power-ups the calling app can manage
 - `ScopeChannelManagePowerUps` (`channel:manage:power_ups`) scope constant
