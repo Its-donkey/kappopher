@@ -135,19 +135,48 @@ type CustomPowerUp struct {
 	CooldownExpiresAt                *time.Time          `json:"cooldown_expires_at,omitempty"`                 // null when not in cooldown
 }
 
+// Custom Power-up limits enforced by Twitch. The client does not check these
+// before sending a request; Twitch rejects out-of-range values with a
+// 400 Bad Request, returned as an *APIError.
+const (
+	// MaxCustomPowerUpsPerChannel is the most Custom Power-ups (enabled and
+	// disabled) a channel may have. It is also the most IDs GetCustomPowerUp
+	// accepts.
+	MaxCustomPowerUpsPerChannel = 50
+	// MaxCustomPowerUpTitleLength is the most characters in a title. Titles
+	// must also be unique (case-insensitive) within the channel.
+	MaxCustomPowerUpTitleLength = 45
+	// MaxCustomPowerUpPromptLength is the most characters in a prompt.
+	MaxCustomPowerUpPromptLength = 200
+	// MinCustomPowerUpBits and MaxCustomPowerUpBits bound the Bits price.
+	MinCustomPowerUpBits = 10
+	MaxCustomPowerUpBits = 10000
+	// MaxCustomPowerUpGlobalCooldownSeconds is the longest global cooldown
+	// (7 days). The minimum is 1 second.
+	MaxCustomPowerUpGlobalCooldownSeconds = 604800
+)
+
 // GetCustomPowerUpParams contains parameters for GetCustomPowerUp.
 type GetCustomPowerUpParams struct {
-	BroadcasterID string   // Must match the user ID in the OAuth token
+	BroadcasterID string   // Required. Must match the user ID in a user access token
 	IDs           []string // Filter by Power-up IDs (max 50)
+	// OnlyManageableRewards returns only the Custom Power-ups the calling app
+	// (identified by the Client-Id header) may update or delete.
+	OnlyManageableRewards bool
 }
 
-// GetCustomPowerUp gets the broadcaster's custom Bits Power-ups.
-// Requires: user access token with the bits:read scope.
+// GetCustomPowerUp gets the broadcaster's Custom Power-ups.
+// Requires: a user access token with the bits:read or channel:manage:power_ups
+// scope, or an app access token where the broadcaster has granted the app
+// either scope.
 func (c *Client) GetCustomPowerUp(ctx context.Context, params *GetCustomPowerUpParams) (*Response[CustomPowerUp], error) {
 	q := url.Values{}
 	q.Set("broadcaster_id", params.BroadcasterID)
 	for _, id := range params.IDs {
 		q.Add("id", id)
+	}
+	if params.OnlyManageableRewards {
+		q.Set("only_manageable_rewards", "true")
 	}
 
 	var resp Response[CustomPowerUp]
@@ -155,4 +184,103 @@ func (c *Client) GetCustomPowerUp(ctx context.Context, params *GetCustomPowerUpP
 		return nil, err
 	}
 	return &resp, nil
+}
+
+// CreateCustomPowerUpParams contains parameters for CreateCustomPowerUp.
+// Optional fields left nil (or empty) use Twitch's defaults.
+type CreateCustomPowerUpParams struct {
+	BroadcasterID string `json:"-"`     // Required. Must match the user ID in a user access token
+	Title         string `json:"title"` // Required. 1-45 characters, unique (case-insensitive) in the channel
+	Bits          int    `json:"bits"`  // Required. 10-10,000
+	// Prompt is shown to the viewer when IsUserInputRequired is true
+	// (max 200 characters).
+	Prompt string `json:"prompt,omitempty"`
+	// IsEnabled defaults to true.
+	IsEnabled *bool `json:"is_enabled,omitempty"`
+	// BackgroundColor is a hex color such as "#9147FF"; Twitch picks one at
+	// random if empty.
+	BackgroundColor              string `json:"background_color,omitempty"`
+	IsUserInputRequired          *bool  `json:"is_user_input_required,omitempty"`
+	IsMaxPerStreamEnabled        *bool  `json:"is_max_per_stream_enabled,omitempty"`
+	MaxPerStream                 *int   `json:"max_per_stream,omitempty"` // Min 1
+	IsMaxPerUserPerStreamEnabled *bool  `json:"is_max_per_user_per_stream_enabled,omitempty"`
+	MaxPerUserPerStream          *int   `json:"max_per_user_per_stream,omitempty"` // Min 1
+	IsGlobalCooldownEnabled      *bool  `json:"is_global_cooldown_enabled,omitempty"`
+	GlobalCooldownSeconds        *int   `json:"global_cooldown_seconds,omitempty"` // 1-604,800
+}
+
+// CreateCustomPowerUp creates a Custom Power-up in the broadcaster's channel.
+// Custom Power-ups are only available on monetized channels, and a channel
+// may have at most 50 (MaxCustomPowerUpsPerChannel). Only the app that
+// creates a Custom Power-up may later update or delete it.
+// Twitch marks this endpoint as open beta.
+// Requires: a user access token with the channel:manage:power_ups scope, or
+// an app access token where the broadcaster has granted the app that scope.
+func (c *Client) CreateCustomPowerUp(ctx context.Context, params *CreateCustomPowerUpParams) (*CustomPowerUp, error) {
+	q := url.Values{}
+	q.Set("broadcaster_id", params.BroadcasterID)
+
+	var resp Response[CustomPowerUp]
+	if err := c.post(ctx, "/bits/custom_power_ups", q, params, &resp); err != nil {
+		return nil, err
+	}
+	if len(resp.Data) == 0 {
+		return nil, nil
+	}
+	return &resp.Data[0], nil
+}
+
+// UpdateCustomPowerUpParams contains parameters for UpdateCustomPowerUp.
+// Only non-nil (or non-empty) fields are sent, so only those are changed.
+type UpdateCustomPowerUpParams struct {
+	BroadcasterID string `json:"-"` // Required. Must match the user ID in a user access token
+	ID            string `json:"-"` // Required. The Custom Power-up to update
+	IsPaused      *bool  `json:"is_paused,omitempty"`
+	Title         string `json:"title,omitempty"` // 1-45 characters, unique (case-insensitive) in the channel
+	Bits          *int   `json:"bits,omitempty"`  // 10-10,000
+	// Prompt is a pointer so it can be cleared: set it to a pointer to "".
+	Prompt                       *string `json:"prompt,omitempty"`
+	IsEnabled                    *bool   `json:"is_enabled,omitempty"`
+	BackgroundColor              string  `json:"background_color,omitempty"` // Hex, e.g. "#9147FF"
+	IsUserInputRequired          *bool   `json:"is_user_input_required,omitempty"`
+	IsMaxPerStreamEnabled        *bool   `json:"is_max_per_stream_enabled,omitempty"`
+	MaxPerStream                 *int    `json:"max_per_stream,omitempty"` // Required when enabling IsMaxPerStreamEnabled; min 1
+	IsMaxPerUserPerStreamEnabled *bool   `json:"is_max_per_user_per_stream_enabled,omitempty"`
+	MaxPerUserPerStream          *int    `json:"max_per_user_per_stream,omitempty"` // Required when enabling IsMaxPerUserPerStreamEnabled; min 1
+	IsGlobalCooldownEnabled      *bool   `json:"is_global_cooldown_enabled,omitempty"`
+	GlobalCooldownSeconds        *int    `json:"global_cooldown_seconds,omitempty"` // Required when enabling IsGlobalCooldownEnabled; 1-604,800
+}
+
+// UpdateCustomPowerUp updates a Custom Power-up. Only the app that created
+// the Custom Power-up may update it; other apps get 403 Forbidden.
+// Twitch marks this endpoint as open beta.
+// Requires: a user access token with the channel:manage:power_ups scope, or
+// an app access token where the broadcaster has granted the app that scope.
+func (c *Client) UpdateCustomPowerUp(ctx context.Context, params *UpdateCustomPowerUpParams) (*CustomPowerUp, error) {
+	q := url.Values{}
+	q.Set("broadcaster_id", params.BroadcasterID)
+	q.Set("id", params.ID)
+
+	var resp Response[CustomPowerUp]
+	if err := c.patch(ctx, "/bits/custom_power_ups", q, params, &resp); err != nil {
+		return nil, err
+	}
+	if len(resp.Data) == 0 {
+		return nil, nil
+	}
+	return &resp.Data[0], nil
+}
+
+// DeleteCustomPowerUp deletes a Custom Power-up, removing it from the channel
+// if it is currently available. Only the app that created the Custom Power-up
+// may delete it; other apps get 403 Forbidden.
+// Twitch marks this endpoint as open beta.
+// Requires: a user access token with the channel:manage:power_ups scope, or
+// an app access token where the broadcaster has granted the app that scope.
+func (c *Client) DeleteCustomPowerUp(ctx context.Context, broadcasterID, powerUpID string) error {
+	q := url.Values{}
+	q.Set("broadcaster_id", broadcasterID)
+	q.Set("id", powerUpID)
+
+	return c.delete(ctx, "/bits/custom_power_ups", q, nil)
 }

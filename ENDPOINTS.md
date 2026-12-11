@@ -44,7 +44,10 @@ This document lists all Twitch API endpoints and indicates whether they are supp
 | Yes | Bits | Get Bits Leaderboard | GET | `/helix/bits/leaderboard` | 2025-12-10 | |
 | Yes | Bits | Get Cheermotes | GET | `/helix/bits/cheermotes` | 2025-12-10 | |
 | Yes | Bits | Get Extension Transactions | GET | `/helix/extensions/transactions` | 2025-12-10 | |
-| Yes | Bits | Get Custom Power-up | GET | `/helix/bits/custom_power_ups` | 2026-11-11 | NEW |
+| Yes | Bits | Get Custom Power-up | GET | `/helix/bits/custom_power_ups` | 2026-12-10 | NEW |
+| Yes | Bits | Create Custom Power-up | POST | `/helix/bits/custom_power_ups` | 2026-12-10 | BETA |
+| Yes | Bits | Update Custom Power-up | PATCH | `/helix/bits/custom_power_ups` | 2026-12-10 | BETA |
+| Yes | Bits | Delete Custom Power-up | DELETE | `/helix/bits/custom_power_ups` | 2026-12-10 | BETA |
 
 ## Channel Points
 
@@ -334,9 +337,9 @@ This document lists all Twitch API endpoints and indicates whether they are supp
 
 | Status | Count |
 |--------|-------|
-| Supported | 157 |
+| Supported | 160 |
 | Not Yet Supported | 2 |
-| **Total Endpoints** | **159** |
+| **Total Endpoints** | **162** |
 
 ### Support by Category
 
@@ -345,7 +348,7 @@ This document lists all Twitch API endpoints and indicates whether they are supp
 | Authentication | 8 | 8 |
 | Ads | 3 | 3 |
 | Analytics | 2 | 2 |
-| Bits | 4 | 4 |
+| Bits | 7 | 7 |
 | Channel Points | 6 | 6 |
 | Channels | 5 | 5 |
 | Charity | 2 | 2 |

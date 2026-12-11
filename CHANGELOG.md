@@ -8,8 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Custom Power-up management, from Twitch's 2026-12-10 docs changelog ([#114](https://github.com/Its-donkey/kappopher/issues/114)): `CreateCustomPowerUp` (`POST /bits/custom_power_ups`), `UpdateCustomPowerUp` (`PATCH`) and `DeleteCustomPowerUp` (`DELETE`), with `CreateCustomPowerUpParams` and `UpdateCustomPowerUpParams`. Twitch marks these endpoints as open beta. Only the app that created a Custom Power-up may update or delete it
+- `GetCustomPowerUpParams.OnlyManageableRewards` (`only_manageable_rewards`) to return only the Custom Power-ups the calling app can manage
+- `ScopeChannelManagePowerUps` (`channel:manage:power_ups`) scope constant
+- Custom Power-up limit constants: `MaxCustomPowerUpsPerChannel` (50), `MaxCustomPowerUpTitleLength` (45), `MaxCustomPowerUpPromptLength` (200), `MinCustomPowerUpBits`/`MaxCustomPowerUpBits` (10-10,000) and `MaxCustomPowerUpGlobalCooldownSeconds` (604,800). Twitch enforces them server-side; the client does not check them before sending
 
 ### Changed
+- `GetCustomPowerUp` docs: it now also accepts an app access token and the `channel:manage:power_ups` scope
+- `channel.custom_power_up_redemption.add` docs: subscribing accepts `bits:read` or `channel:manage:power_ups`; `Status` is always `fulfilled`; broadcasters redeeming their own Power-up also trigger it. `RewardCondition` docs note it builds this type's optional `reward_id` filter
 
 ### Fixed
 
