@@ -53,6 +53,8 @@ type ChannelSubscribeEvent struct {
 	EventSubBroadcaster
 	Tier   string `json:"tier"` // 1000, 2000, 3000
 	IsGift bool   `json:"is_gift"`
+	// IsFreeTrial is true when the notification is for the start of a free trial.
+	IsFreeTrial bool `json:"is_free_trial"`
 }
 
 // ChannelSubscriptionEndEvent is sent when a subscription ends.
@@ -61,6 +63,9 @@ type ChannelSubscriptionEndEvent struct {
 	EventSubBroadcaster
 	Tier   string `json:"tier"`
 	IsGift bool   `json:"is_gift"`
+	// IsFreeTrial is true when the subscription that ended was a free trial
+	// the user never paid for.
+	IsFreeTrial bool `json:"is_free_trial"`
 }
 
 // ChannelSubscriptionGiftEvent is sent when a user gifts subscriptions.
@@ -1543,6 +1548,8 @@ type ChatNotificationSub struct {
 	SubTier        string `json:"sub_tier"`
 	IsPrime        bool   `json:"is_prime"`
 	DurationMonths int    `json:"duration_months"`
+	// IsFreeTrial is true when the notice is for the start of a free trial.
+	IsFreeTrial bool `json:"is_free_trial"`
 }
 
 // ChatNotificationResub represents a resub notification.
@@ -1561,6 +1568,8 @@ type ChatNotificationResub struct {
 	GifterUserID      *string `json:"gifter_user_id,omitempty"`
 	GifterUserLogin   *string `json:"gifter_user_login,omitempty"`
 	GifterUserName    *string `json:"gifter_user_name,omitempty"`
+	// IsFreeTrial is true when the notice is for the start of a free trial.
+	IsFreeTrial bool `json:"is_free_trial"`
 }
 
 // UnmarshalJSON implements custom unmarshaling for ChatNotificationResub.

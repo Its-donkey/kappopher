@@ -102,6 +102,7 @@ fmt.Printf("Subscriber points: %d\n", resp.Points)
   - `GifterLogin` (string): Gift giver's login name (if gifted)
   - `GifterName` (string): Gift giver's display name (if gifted)
   - `IsGift` (bool): Whether the subscription is a gift
+  - `IsFreeTrial` (bool): Whether the subscription is in a free trial
   - `PlanName` (string): Subscription plan name
   - `Tier` (string): Subscription tier (`1000`, `2000`, or `3000`)
   - `UserID` (string): Subscriber's user ID
@@ -150,6 +151,7 @@ if sub != nil {
       "gifter_login": "giftgiver123",
       "gifter_name": "GiftGiver123",
       "is_gift": true,
+      "is_free_trial": false,
       "tier": "1000"
     }
   ]

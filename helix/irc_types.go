@@ -107,6 +107,7 @@ type UserNotice struct {
 // - msg-param-months: Total months subscribed (subgift), or months as a moderator (modiversary)
 // - msg-param-multimonth-duration: Multi-month gift duration
 // - msg-param-multimonth-tenure: Tenure of multi-month
+// - msg-param-is-free-trial: "true" when the notice is for the start of a free trial (sub, resub)
 // - msg-param-should-share-streak: Whether to share streak (sub, resub)
 // - msg-param-streak-months: Consecutive months subscribed (sub, resub)
 // - msg-param-sub-plan: Subscription plan (1000, 2000, 3000, Prime) (sub, resub, subgift)

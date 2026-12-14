@@ -256,3 +256,33 @@ func TestClient_CheckUserSubscription_Error(t *testing.T) {
 		t.Fatal("expected error, got nil")
 	}
 }
+
+// Tests for is_free_trial, added in Twitch's 2026-12-11 changelog (#117).
+
+func TestSubscription_IsFreeTrial(t *testing.T) {
+	var s Subscription
+	if err := json.Unmarshal([]byte(`{"user_id":"1","tier":"1000","is_free_trial":true}`), &s); err != nil {
+		t.Fatalf("failed to unmarshal: %v", err)
+	}
+	if !s.IsFreeTrial {
+		t.Error("expected IsFreeTrial=true")
+	}
+
+	var absent Subscription
+	if err := json.Unmarshal([]byte(`{"user_id":"1","tier":"1000"}`), &absent); err != nil {
+		t.Fatalf("failed to unmarshal: %v", err)
+	}
+	if absent.IsFreeTrial {
+		t.Error("expected IsFreeTrial=false when field absent")
+	}
+}
+
+func TestUserSubscription_IsFreeTrial(t *testing.T) {
+	var s UserSubscription
+	if err := json.Unmarshal([]byte(`{"broadcaster_id":"1","tier":"1000","is_free_trial":true}`), &s); err != nil {
+		t.Fatalf("failed to unmarshal: %v", err)
+	}
+	if !s.IsFreeTrial {
+		t.Error("expected IsFreeTrial=true")
+	}
+}
