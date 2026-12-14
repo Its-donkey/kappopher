@@ -1220,3 +1220,46 @@ func TestHypeTrainEvents_MythicType(t *testing.T) {
 		t.Error("end: expected IsGoldenKappaTrain=false for a mythic train")
 	}
 }
+
+// Tests for is_free_trial, added in Twitch's 2026-12-11 changelog (#117).
+
+func TestChannelSubscribeEvent_IsFreeTrial(t *testing.T) {
+	var e ChannelSubscribeEvent
+	if err := json.Unmarshal([]byte(`{"user_id":"1","tier":"1000","is_gift":false,"is_free_trial":true}`), &e); err != nil {
+		t.Fatalf("failed to unmarshal: %v", err)
+	}
+	if !e.IsFreeTrial {
+		t.Error("expected IsFreeTrial=true")
+	}
+}
+
+func TestChannelSubscriptionEndEvent_IsFreeTrial(t *testing.T) {
+	var e ChannelSubscriptionEndEvent
+	if err := json.Unmarshal([]byte(`{"user_id":"1","tier":"1000","is_gift":false,"is_free_trial":true}`), &e); err != nil {
+		t.Fatalf("failed to unmarshal: %v", err)
+	}
+	if !e.IsFreeTrial {
+		t.Error("expected IsFreeTrial=true")
+	}
+}
+
+func TestChatNotificationSub_IsFreeTrial(t *testing.T) {
+	var s ChatNotificationSub
+	if err := json.Unmarshal([]byte(`{"sub_tier":"1000","is_prime":false,"duration_months":1,"is_free_trial":true}`), &s); err != nil {
+		t.Fatalf("failed to unmarshal: %v", err)
+	}
+	if !s.IsFreeTrial {
+		t.Error("expected IsFreeTrial=true")
+	}
+}
+
+func TestChatNotificationResub_IsFreeTrial(t *testing.T) {
+	// is_free_trial must survive the custom sub_plan/sub_tier unmarshaling.
+	var r ChatNotificationResub
+	if err := json.Unmarshal([]byte(`{"cumulative_months":1,"sub_plan":"2000","is_gift":false,"is_free_trial":true}`), &r); err != nil {
+		t.Fatalf("failed to unmarshal: %v", err)
+	}
+	if r.SubTier != "2000" || !r.IsFreeTrial {
+		t.Errorf("got SubTier=%q IsFreeTrial=%v", r.SubTier, r.IsFreeTrial)
+	}
+}

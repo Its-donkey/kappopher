@@ -3415,3 +3415,12 @@ func TestIRCClient_Close_InProgressConnection(t *testing.T) {
 		t.Fatal("timeout waiting for connect to return")
 	}
 }
+
+func TestParseUserNotice_FreeTrialMsgParam(t *testing.T) {
+	// msg-param-is-free-trial, added in Twitch's 2026-12-11 changelog (#117).
+	raw := "@badge-info=;badges=;color=;display-name=Viewer;emotes=;flags=;id=abc;login=viewer;mod=0;msg-id=sub;msg-param-cumulative-months=1;msg-param-is-free-trial=true;msg-param-sub-plan=1000;room-id=1;subscriber=1;system-msg=;tmi-sent-ts=1;user-id=2;user-type= :tmi.twitch.tv USERNOTICE #channel"
+	n := parseUserNotice(parseIRCMessage(raw))
+	if n.MsgParams["is-free-trial"] != "true" {
+		t.Errorf("expected is-free-trial=true, got %q", n.MsgParams["is-free-trial"])
+	}
+}
