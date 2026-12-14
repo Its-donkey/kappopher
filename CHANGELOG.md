@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-## [1.9.0] - 2026-12-14
+## [1.9.0] - 2026-12-14 ([#119](https://github.com/Its-donkey/kappopher/pull/119))
 
 ### Added
 - `is_free_trial` support, from Twitch's 2026-12-11 docs changelog ([#117](https://github.com/Its-donkey/kappopher/issues/117)): `IsFreeTrial` on `Subscription` (Get Broadcaster Subscriptions) and `UserSubscription` (Check User Subscription), true while the subscription is in a free trial; on `ChannelSubscribeEvent` (`channel.subscribe`), true when the notification is for the start of a free trial; on `ChannelSubscriptionEndEvent` (`channel.subscription.end`), true when the ended subscription was a free trial the user never paid for; and on `ChatNotificationSub`/`ChatNotificationResub` (`channel.chat.notification` `sub`, `resub` and their `shared_chat_*` variants)
