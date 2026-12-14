@@ -14,6 +14,7 @@ type Subscription struct {
 	GifterLogin      string `json:"gifter_login,omitempty"`
 	GifterName       string `json:"gifter_name,omitempty"`
 	IsGift           bool   `json:"is_gift"`
+	IsFreeTrial      bool   `json:"is_free_trial"` // true while the subscription is in a free trial
 	PlanName         string `json:"plan_name"`
 	Tier             string `json:"tier"` // 1000, 2000, 3000
 	UserID           string `json:"user_id"`
@@ -64,6 +65,7 @@ type UserSubscription struct {
 	GifterLogin      string `json:"gifter_login,omitempty"`
 	GifterName       string `json:"gifter_name,omitempty"`
 	IsGift           bool   `json:"is_gift"`
+	IsFreeTrial      bool   `json:"is_free_trial"` // true while the subscription is in a free trial
 	Tier             string `json:"tier"`
 }
 
