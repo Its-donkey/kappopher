@@ -356,3 +356,4 @@ https://dev.twitch.tv/docs/changelog/#2026-11-24
 https://dev.twitch.tv/docs/changelog/#2026-11-25
 https://dev.twitch.tv/docs/changelog/#2026-12-10
 https://dev.twitch.tv/docs/changelog/#2026-12-11
+https://dev.twitch.tv/docs/changelog/#2026-12-14
