@@ -10,8 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 ### Changed
+- Extensions doc comments and docs brought in line with Twitch's 2026-12-23 docs changelog ([#122](https://github.com/Its-donkey/kappopher/issues/122)): whisper targets use the viewer's opaque user ID; existing secrets keep working until 65 minutes after a new secret's `active_at`, and the minimum delay is 300 seconds; Set Extension Configuration Segment replaces the whole segment, so an omitted `content` or `version` is cleared; Get Released Extensions only accepts the currently released version
 
 ### Fixed
+- Extensions docs and doc comments: the global PubSub example no longer sends `BroadcasterID`, which Twitch rejects; the required configuration and configuration segment examples include the required `BroadcasterID`; the JWT example uses `NewExtensionJWT` and `NewExtensionClient` instead of a function that doesn't exist; PubSub and configuration calls need the `external` role, not a broadcaster token; `BroadcasterID` is also required for the `developer` segment; `ExtensionView.TargetHeight` is a percentage times 100; the Get Extension Transactions sample uses `displayName`
 
 ## [1.9.0] - 2026-12-14 ([#119](https://github.com/Its-donkey/kappopher/pull/119))
 

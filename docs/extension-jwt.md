@@ -91,15 +91,18 @@ if claims.PubsubPerms != nil {
 ## Example Usage
 
 ```go
-// Create JWT
-secret := "your-extension-secret"
-token, err := CreateExtensionJWT(secret, "12345", "67890")
+// Create the JWT signer
+jwt, err := helix.NewExtensionJWT(
+    "your-extension-id",
+    "base64-encoded-secret",
+    "extension-owner-user-id",
+)
 if err != nil {
     log.Fatal(err)
 }
 
-// Use with client
-client := helix.NewClient("client-id", token)
+// The client signs its own EBS tokens (role "external")
+client := helix.NewExtensionClient("your-extension-id", jwt)
 resp, err := client.GetExtensionConfigurationSegment(ctx, &helix.GetExtensionConfigurationSegmentParams{
     ExtensionID:   "your-extension-id",
     Segment:       []string{"broadcaster"},

@@ -18,7 +18,7 @@ type ExtensionConfigurationSegment struct {
 type GetExtensionConfigurationSegmentParams struct {
 	ExtensionID   string
 	Segment       []string // broadcaster, developer, global
-	BroadcasterID string   // Required if segment includes "broadcaster"
+	BroadcasterID string   // Required if Segment includes "broadcaster" or "developer"
 }
 
 // GetExtensionConfigurationSegment gets extension configuration segment data.
@@ -41,11 +41,13 @@ func (c *Client) GetExtensionConfigurationSegment(ctx context.Context, params *G
 }
 
 // SetExtensionConfigurationSegmentParams contains parameters for SetExtensionConfigurationSegment.
+// Each request replaces the whole segment: an empty Content or Version clears
+// the stored value.
 type SetExtensionConfigurationSegmentParams struct {
 	ExtensionID   string `json:"extension_id"`
-	Segment       string `json:"segment"` // broadcaster, developer, global
-	BroadcasterID string `json:"broadcaster_id,omitempty"`
-	Content       string `json:"content,omitempty"`
+	Segment       string `json:"segment"`                  // broadcaster, developer, global
+	BroadcasterID string `json:"broadcaster_id,omitempty"` // required for broadcaster and developer; leave empty for global
+	Content       string `json:"content,omitempty"`        // max 5 KB
 	Version       string `json:"version,omitempty"`
 }
 
@@ -75,7 +77,7 @@ func (c *Client) SetExtensionRequiredConfiguration(ctx context.Context, params *
 // SendExtensionPubSubMessageParams contains parameters for SendExtensionPubSubMessage.
 type SendExtensionPubSubMessageParams struct {
 	Target            []string `json:"target"`                   // broadcast, global, whisper-<opaque_user_id>
-	BroadcasterID     string   `json:"broadcaster_id,omitempty"` // required unless IsGlobalBroadcast
+	BroadcasterID     string   `json:"broadcaster_id,omitempty"` // required unless IsGlobalBroadcast, when it must be empty
 	IsGlobalBroadcast bool     `json:"is_global_broadcast,omitempty"`
 	Message           string   `json:"message"`
 }
@@ -140,7 +142,10 @@ func (c *Client) GetExtensionSecrets(ctx context.Context, extensionID string) (*
 	return &resp, nil
 }
 
-// CreateExtensionSecret creates a new secret for an extension.
+// CreateExtensionSecret creates a new secret for an extension. The secret
+// becomes active after delay seconds (minimum 300; 0 uses Twitch's default of
+// 300). Existing secrets keep working until 65 minutes after the new secret's
+// active_at time, then expire.
 // Requires: JWT created by extension.
 func (c *Client) CreateExtensionSecret(ctx context.Context, extensionID string, delay int) (*Response[ExtensionSecret], error) {
 	q := url.Values{}
@@ -220,7 +225,7 @@ type ExtensionView struct {
 	AspectRatioY int  `json:"aspect_ratio_y,omitempty"`
 	Autoscale    bool `json:"autoscale,omitempty"`
 	ScalePixels  int  `json:"scale_pixels,omitempty"`
-	TargetHeight int  `json:"target_height,omitempty"` // percent of the maximum component height
+	TargetHeight int  `json:"target_height,omitempty"` // percent of the maximum component height, times 100 (5333 is 53.33%)
 
 	// Deprecated by Twitch.
 	AspectWidth int `json:"aspect_width,omitempty"`
@@ -250,7 +255,10 @@ func (c *Client) GetExtensions(ctx context.Context, extensionID, extensionVersio
 	return &resp, nil
 }
 
-// GetReleasedExtensions gets information about a released extension.
+// GetReleasedExtensions gets information about a released extension. If
+// extensionVersion is set, it must be the currently released version; Twitch
+// returns 401 Unauthorized for any other version, including previously
+// released ones.
 func (c *Client) GetReleasedExtensions(ctx context.Context, extensionID, extensionVersion string) (*Response[Extension], error) {
 	q := url.Values{}
 	q.Set("extension_id", extensionID)

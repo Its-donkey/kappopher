@@ -17,7 +17,7 @@ Twitch Extensions use JSON Web Tokens (JWT) to securely authenticate requests be
 **Key concepts**:
 - **Extension Secret**: A base64-encoded secret from your Extension settings, used to sign JWTs
 - **EBS Token**: Authenticates your backend service to Twitch
-- **Broadcaster Token**: Performs actions on behalf of a specific broadcaster's channel
+- **Broadcaster Token**: A `broadcaster` role token, which Twitch accepts for sending extension chat messages
 
 ## Creating JWT Tokens
 
@@ -94,8 +94,9 @@ func main() {
 
     // Make extension API calls
     resp, err := client.GetExtensionConfigurationSegment(ctx, &helix.GetExtensionConfigurationSegmentParams{
-        ExtensionID: "your-extension-id",
-        Segment:     []string{"broadcaster"},
+        ExtensionID:   "your-extension-id",
+        Segment:       []string{"broadcaster"},
+        BroadcasterID: "12345", // Required for the broadcaster and developer segments
     })
     if err != nil {
         log.Fatal(err)
@@ -136,7 +137,7 @@ Different token types authorize different actions. Choose the appropriate type b
 
 ### EBS Token
 
-General-purpose token for your Extension Backend Service. Use this for operations that don't require specific broadcaster context.
+General-purpose token for your Extension Backend Service, with the `external` role that Twitch's extension endpoints require. Use this for reading and writing configuration segments, managing secrets and sending chat messages.
 
 ```go
 ebsToken, _ := jwt.CreateEBSToken(time.Hour)
@@ -144,10 +145,18 @@ ebsToken, _ := jwt.CreateEBSToken(time.Hour)
 
 ### Broadcaster Token
 
-Used when performing actions in the context of a specific broadcaster's channel. Required for channel-specific operations like sending PubSub messages to a channel or reading channel configuration.
+Uses the `broadcaster` role. Of the Twitch extension endpoints, only Send Extension Chat Message accepts this role. Don't use it for PubSub messages or configuration segments, which need the `external` role.
 
 ```go
 broadcasterToken, _ := jwt.CreateBroadcasterToken("channel-id", time.Hour)
+```
+
+### PubSub Token
+
+Uses the `external` role, scoped to a channel, with the `pubsub_perms` that sending PubSub messages requires.
+
+```go
+pubSubToken, _ := jwt.CreatePubSubToken("channel-id", nil, []string{helix.ExtensionPubSubTargetBroadcast}, 3*time.Minute)
 ```
 
 ### Custom Claims
