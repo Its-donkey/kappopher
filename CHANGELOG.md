@@ -10,6 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 ### Changed
+
+### Fixed
+
+## [1.9.1] - 2026-12-30
+
+### Added
+
+### Changed
 - Extensions doc comments and docs brought in line with Twitch's 2026-12-23 docs changelog ([#122](https://github.com/Its-donkey/kappopher/issues/122)): whisper targets use the viewer's opaque user ID; existing secrets keep working until 65 minutes after a new secret's `active_at`, and the minimum delay is 300 seconds; Set Extension Configuration Segment replaces the whole segment, so an omitted `content` or `version` is cleared; Get Released Extensions only accepts the currently released version
 
 ### Fixed
