@@ -14,7 +14,7 @@ Get extension configuration segments (broadcaster, developer, or global).
 resp, err := client.GetExtensionConfigurationSegment(ctx, &helix.GetExtensionConfigurationSegmentParams{
     ExtensionID:   "your-extension-id",
     Segment:       []string{"broadcaster", "developer", "global"},
-    BroadcasterID: "12345", // Required when segment includes "broadcaster"
+    BroadcasterID: "12345", // Required when segment includes "broadcaster" or "developer"
 })
 for _, segment := range resp.Data {
     fmt.Printf("Segment: %s, Content: %s\n", segment.Segment, segment.Content)
@@ -61,6 +61,8 @@ err := client.SetExtensionConfigurationSegment(ctx, &helix.SetExtensionConfigura
 })
 ```
 
+**Note:** Each request replaces the whole segment, including its version. If you leave out `Content` or `Version`, Twitch stores an empty string for it. `BroadcasterID` is required for the `broadcaster` and `developer` segments and must be left empty for `global`. A segment can hold up to 5 KB.
+
 **Sample Response:**
 No response body on success (204 No Content)
 
@@ -72,6 +74,7 @@ Set the required configuration for an extension.
 
 ```go
 err := client.SetExtensionRequiredConfiguration(ctx, &helix.SetExtensionRequiredConfigurationParams{
+    BroadcasterID:         "12345",
     ExtensionID:           "your-extension-id",
     ExtensionVersion:      "1.0.0",
     RequiredConfiguration: "config-string-v1",
@@ -95,21 +98,22 @@ err := client.SendExtensionPubSubMessage(ctx, &helix.SendExtensionPubSubMessageP
     Message:       `{"type": "update", "data": {"score": 100}}`,
 })
 
-// Whisper to a specific user
+// Whisper to one viewer, by opaque user ID (not their Twitch user ID)
 err = client.SendExtensionPubSubMessage(ctx, &helix.SendExtensionPubSubMessageParams{
-    Target:        []string{"whisper-67890"},
+    Target:        []string{helix.ExtensionPubSubWhisperTarget("UG12X345T6J78")},
     BroadcasterID: "12345",
     Message:       `{"type": "private", "data": {"reward": "badge"}}`,
 })
 
-// Global broadcast
+// Global broadcast (BroadcasterID must be left out)
 err = client.SendExtensionPubSubMessage(ctx, &helix.SendExtensionPubSubMessageParams{
     Target:            []string{"global"},
-    BroadcasterID:     "12345",
     IsGlobalBroadcast: true,
     Message:           `{"type": "announcement"}`,
 })
 ```
+
+**Note:** The JWT's `channel_id` must match `BroadcasterID`, or be `all` for a global broadcast, and its `pubsub_perms.send` must allow every target. See [Creating an Extension JWT](Projects/Programming/Kappopher/Documents/extension-jwt.md).
 
 **Sample Response:**
 No response body on success (204 No Content)
@@ -207,6 +211,8 @@ for _, secret := range resp.Data {
     fmt.Printf("New secret created, format version: %d\n", secret.FormatVersion)
 }
 ```
+
+**Note:** The minimum delay is 300 seconds, which is also the default when you pass `0`. Existing secrets keep working until 65 minutes after the new secret's `active_at` time, and then they expire.
 
 **Sample Response:**
 ```json
@@ -338,6 +344,8 @@ for _, ext := range resp.Data {
     fmt.Printf("Released: %s v%s\n", ext.Name, ext.Version)
 }
 ```
+
+**Note:** If you pass a version, it must be the currently released one. Any other version, including one that was released before, returns 401 Unauthorized.
 
 **Sample Response:**
 ```json
@@ -535,7 +543,7 @@ for _, tx := range resp.Data {
           "amount": 100,
           "type": "bits"
         },
-        "display_name": "Super Power-Up",
+        "displayName": "Super Power-Up",
         "inDevelopment": false
       }
     },
@@ -555,7 +563,7 @@ for _, tx := range resp.Data {
           "amount": 500,
           "type": "bits"
         },
-        "display_name": "Exclusive Badge",
+        "displayName": "Exclusive Badge",
         "inDevelopment": false
       }
     }
